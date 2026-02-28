@@ -1,0 +1,5 @@
+import mongoose from 'mongoose';
+const s=new mongoose.Schema({userId:{type:mongoose.Schema.Types.ObjectId,ref:'User',required:true},sleepHours:Number,moodRating:Number,exercise:Boolean,meditation:Boolean,journaled:Boolean,socialInteractions:Number,routineAdherence:Number,waterIntake:Number,sleepScore:Number,routineScore:Number,
+mobile:{totalScreenTime:Number,appUsageBreakdown:[{appName:String,durationMinutes:Number,category:String}],unlockFrequency:Number,lateNightUsage:Number,idleTime:Number,longestInactivityPeriod:Number,inferredSleepStart:String,inferredWakeTime:String,inferredSleepDuration:Number,screenTimeBalanceScore:Number,sleepQualityScore:Number,routineStabilityScore:Number,activityConsistency:Number,excessiveScreenTime:Boolean,socialWithdrawal:Boolean,reducedSleepDuration:Boolean,highNightActivity:Boolean,irregularTrend:Boolean},
+behavioralHealthScore:Number,mobileRiskLevel:{type:String,enum:['LOW','MODERATE','HIGH','CRITICAL'],default:'LOW'},dataSource:{type:String,enum:['manual','mobile_api','hybrid'],default:'manual'}},{timestamps:true});
+export default mongoose.model('BehavioralLog',s);

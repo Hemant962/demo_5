@@ -1,0 +1,10 @@
+import express from 'express'; import cors from 'cors'; import morgan from 'morgan'; import dotenv from 'dotenv'; import rateLimit from 'express-rate-limit'; import {connectDB} from './config/db.js';
+import authRoutes from './routes/authRoutes.js'; import textRoutes from './routes/textRoutes.js'; import audioRoutes from './routes/audioRoutes.js'; import facialRoutes from './routes/facialRoutes.js'; import behavioralRoutes from './routes/behavioralRoutes.js'; import fusionRoutes from './routes/fusionRoutes.js'; import alertRoutes from './routes/alertRoutes.js'; import adminRoutes from './routes/adminRoutes.js';
+dotenv.config(); const app=express();
+app.use(rateLimit({windowMs:15*60*1000,max:500})); app.use(cors({origin:process.env.CORS_ORIGIN||'*',credentials:true})); app.use(express.json({limit:'50mb'})); app.use(morgan('dev'));
+app.get('/health',(_,res)=>res.json({ok:true,service:'MHMS Backend v3',ts:new Date()}));
+app.use('/api/auth',authRoutes); app.use('/api/text',textRoutes); app.use('/api/audio',audioRoutes); app.use('/api/facial',facialRoutes); app.use('/api/behavioral',behavioralRoutes); app.use('/api/fusion',fusionRoutes); app.use('/api/alerts',alertRoutes); app.use('/api/admin',adminRoutes);
+app.use((_,res)=>res.status(404).json({error:'Route not found'}));
+app.use((err,_q,res)=>{console.error(err.stack);res.status(500).json({error:'Internal server error'});});
+const port=process.env.PORT||4000;
+connectDB().then(()=>app.listen(port,()=>console.log(`🚀 MHMS Backend v3 on http://localhost:${port}`)));

@@ -1,0 +1,33 @@
+version: '3.9'
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports: ['27017:27017']
+    volumes: [mongo-data:/data/db]
+
+  backend:
+    build: { context: ../backend, dockerfile: Dockerfile }
+    restart: unless-stopped
+    ports: ['4000:4000']
+    depends_on: [mongo, ai-engine]
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/mhms
+      - JWT_SECRET=${JWT_SECRET:-mhms_jwt_secret_change_me}
+      - AI_ENGINE_URL=http://ai-engine:5001
+      - CORS_ORIGIN=http://localhost:5173
+      - ADMIN_EMAIL=${ADMIN_EMAIL:-admin@mhms.com}
+
+  ai-engine:
+    build: { context: ../ai-engine, dockerfile: Dockerfile }
+    restart: unless-stopped
+    ports: ['5001:5001']
+
+  frontend:
+    build: { context: ../frontend, dockerfile: Dockerfile }
+    restart: unless-stopped
+    ports: ['5173:80']
+    depends_on: [backend]
+
+volumes:
+  mongo-data:
